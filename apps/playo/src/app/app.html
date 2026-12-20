@@ -1,7 +1,19 @@
-<ul class="remote-menu">
-  <li><a routerLink="/">Home</a></li>
-  <li><a routerLink="login">Login</a></li>
-  <li><a routerLink="dashboard">Dashboard</a></li>
-  <li><a routerLink="booking">Booking</a></li>
-</ul>
+<header class="site-header">
+  <a class="brand" routerLink="/" aria-label="Playo home">playo<span>.</span></a>
+  <nav class="main-nav" aria-label="Main navigation">
+    <a routerLink="/" routerLinkActive="current" [routerLinkActiveOptions]="{ exact: true }">Discover</a>
+    <a [href]="bookingHref">Court booking</a>
+    <a routerLink="/dashboard" routerLinkActive="current">My activity</a>
+  </nav>
+  <div class="header-actions">
+    <span class="city"><span aria-hidden="true">⌖</span> Bengaluru</span>
+    <a class="login-link" [href]="loginHref">Log in</a>
+    <a class="signup-link" [href]="loginHref">Join Playo <span>↗</span></a>
+  </div>
+</header>
 <router-outlet></router-outlet>
+<footer class="site-footer">
+  <a class="brand footer-brand" routerLink="/">playo<span>.</span></a>
+  <p>Find your game. Find your people.</p>
+  <span>© 2025 Playo</span>
+</footer>

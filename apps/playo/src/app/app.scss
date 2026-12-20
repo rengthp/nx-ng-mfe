@@ -1,0 +1,80 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: #fbfcf9;
+}
+
+.site-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  width: min(100% - 112px, 1328px);
+  height: 78px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 auto;
+}
+
+.brand {
+  color: #20372a;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -1.8px;
+  text-decoration: none;
+}
+
+.brand span { color: #7ca944; }
+
+.main-nav,
+.header-actions {
+  display: flex;
+  align-items: center;
+}
+
+.main-nav { gap: 34px; }
+.main-nav a,
+.login-link { color: #647168; font-size: 11px; text-decoration: none; transition: color 160ms ease; }
+.main-nav a:hover,
+.main-nav a.current,
+.login-link:hover { color: #273d2c; }
+.main-nav a.current { font-weight: 700; }
+.header-actions { gap: 20px; }
+.city { color: #78847b; font-size: 10px; }
+.city span { margin-right: 4px; color: #77964f; font-size: 15px; }
+.signup-link { display: inline-flex; align-items: center; gap: 13px; padding: 11px 14px; border-radius: 3px; color: #203527; background: #c3f56a; font-size: 10px; font-weight: 700; text-decoration: none; transition: background 160ms ease; }
+.signup-link:hover { background: #d3ff83; }
+.signup-link span { font-size: 14px; }
+
+.site-footer {
+  display: flex;
+  width: min(100% - 112px, 1328px);
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 auto;
+  padding: 20px 0 24px;
+  border-top: 1px solid #e8ebe4;
+}
+
+.footer-brand { font-size: 20px; }
+.site-footer p,
+.site-footer > span { color: #88938a; font-size: 9px; }
+
+@media (max-width: 900px) {
+  .site-header,
+  .site-footer { width: calc(100% - 56px); }
+  .main-nav { gap: 17px; }
+  .header-actions { gap: 12px; }
+  .city { display: none; }
+}
+
+@media (max-width: 620px) {
+  .site-header { width: calc(100% - 32px); height: 68px; flex-wrap: wrap; }
+  .brand { font-size: 24px; }
+  .main-nav { order: 3; width: 100%; justify-content: center; gap: 25px; padding: 0 0 12px; }
+  .main-nav a { font-size: 10px; }
+  .header-actions { gap: 11px; }
+  .login-link { font-size: 10px; }
+  .signup-link { gap: 6px; padding: 9px; font-size: 9px; }
+  .site-footer { width: calc(100% - 32px); }
+  .site-footer p { display: none; }
+}

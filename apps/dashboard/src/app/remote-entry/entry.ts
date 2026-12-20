@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
-import { NxWelcome } from './nx-welcome';
+import { DailyBookingsDashboard } from './daily-bookings-dashboard';
 
 @Component({
-  imports: [NxWelcome],
+  imports: [DailyBookingsDashboard],
   selector: 'ng-mf-dashboard-entry',
-  template: `<ng-mf-nx-welcome></ng-mf-nx-welcome>`,
+  template: `<ng-mf-daily-bookings-dashboard></ng-mf-daily-bookings-dashboard>`,
 })
 export class RemoteEntry {}

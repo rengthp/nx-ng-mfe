@@ -1,5 +1,5 @@
 import { bootstrapApplication } from '@angular/platform-browser';
+import { BookingApp } from './app/app';
 import { appConfig } from './app/app.config';
-import { RemoteEntry } from './app/remote-entry/entry';
 
-bootstrapApplication(RemoteEntry, appConfig).catch((err) => console.error(err));
+bootstrapApplication(BookingApp, appConfig).catch((err) => console.error(err));

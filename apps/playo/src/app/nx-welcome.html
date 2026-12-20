@@ -1,0 +1,95 @@
+<main class="home">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-image" aria-hidden="true"></div>
+    <div class="hero-content">
+      <p class="eyebrow"><span class="live-dot"></span> YOUR CITY. YOUR COURT. YOUR CREW.</p>
+      <h1 id="hero-title">A little more<br />play in your <span>day.</span></h1>
+      <p class="hero-copy">
+        Find your people, book a court, and make every rally count.
+      </p>
+      <div class="hero-actions">
+        <a class="hero-cta" [href]="bookingHref">
+          Book a court <span aria-hidden="true">↗</span>
+        </a>
+        <a class="hero-login" [href]="loginHref">Already a player? <strong>Log in</strong></a>
+      </div>
+      <div class="hero-proof">
+        <div class="avatar-stack" aria-hidden="true">
+          <span>AK</span><span>RM</span><span>JP</span><span>+</span>
+        </div>
+        <p><strong>2,400+</strong> players are on court this week</p>
+      </div>
+    </div>
+    <div class="hero-note">
+      <span class="note-icon" aria-hidden="true">✳</span>
+      <span>Good games.<br /><strong>Great people.</strong></span>
+    </div>
+  </section>
+
+  <section class="sports-strip" aria-label="Popular sports">
+    <span class="strip-label">PICK YOUR PLAY</span>
+    <a class="sport-chip active" [href]="bookingHref"><span>🏸</span> Badminton <span class="chip-arrow">↗</span></a>
+    <a class="sport-chip" [href]="bookingHref"><span>🎾</span> Tennis <span class="chip-arrow">↗</span></a>
+    <a class="sport-chip" [href]="bookingHref"><span>⚽</span> Football <span class="chip-arrow">↗</span></a>
+    <a class="sport-chip" [href]="bookingHref"><span>🏀</span> Basketball <span class="chip-arrow">↗</span></a>
+    <a class="all-sports" [href]="bookingHref">Explore all sports <span>→</span></a>
+  </section>
+
+  <section class="games-section" aria-labelledby="games-title">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow section-eyebrow">THE COURTS ARE CALLING</p>
+        <h2 id="games-title">Games near <span>you.</span></h2>
+      </div>
+      <a class="view-all" [href]="bookingHref">View all games <span>↗</span></a>
+    </div>
+
+    <div class="game-tools">
+      <div class="filter-tabs" aria-label="Filter games">
+        @for (filter of filters; track filter) {
+          <button
+            type="button"
+            [class.selected]="activeFilter === filter"
+            [attr.aria-pressed]="activeFilter === filter"
+            (click)="setFilter(filter)"
+          >
+            {{ filter }}
+          </button>
+        }
+      </div>
+      <span class="location-label"><span aria-hidden="true">⌖</span> Bengaluru, India <span>⌄</span></span>
+    </div>
+
+    <div class="game-grid">
+      @for (game of visibleGames; track game.title) {
+        <article class="game-card">
+          <a class="game-image" [href]="bookingHref" [style.background-image]="'url(' + game.image + ')'">
+            <span class="level-tag">{{ game.level }}</span>
+            <span class="spots-tag">{{ game.spots }} spots left</span>
+          </a>
+          <div class="game-details">
+            <p class="game-time">{{ game.time }}</p>
+            <h3>{{ game.title }}</h3>
+            <p class="game-venue"><span aria-hidden="true">⌖</span> {{ game.venue }}</p>
+            <div class="game-footer">
+              <span><strong>{{ game.price }}</strong> / player</span>
+              <a [href]="bookingHref" [attr.aria-label]="'Join ' + game.title">Join game <span>↗</span></a>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="community-banner">
+    <div class="community-mark" aria-hidden="true">P<span>.</span></div>
+    <div class="community-copy">
+      <p class="eyebrow">MORE THAN A MATCH</p>
+      <h2>Come for the game.<br /><span>Stay for the people.</span></h2>
+    </div>
+    <p class="community-description">
+      New in town? New to the sport? There’s a spot on court with your name on it.
+    </p>
+    <a [href]="loginHref" class="community-cta">Meet your next crew <span>↗</span></a>
+  </section>
+</main>

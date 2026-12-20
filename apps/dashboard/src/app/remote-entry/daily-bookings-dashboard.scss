@@ -1,0 +1,542 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  color: #23332d;
+  background: #f5f7f4;
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+}
+
+.dashboard {
+  min-height: 100vh;
+}
+
+.topbar {
+  height: 72px;
+  padding: 0 clamp(20px, 5vw, 76px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #173c31;
+  color: #fff;
+}
+
+.brand,
+.admin-profile,
+.date-navigation,
+.date-picker,
+.court-filter,
+.summary-topline,
+.schedule-heading,
+.player-cell,
+.court-cell {
+  display: flex;
+  align-items: center;
+}
+
+.brand {
+  gap: 11px;
+  color: inherit;
+  text-decoration: none;
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.5px;
+}
+
+.brand-mark,
+.profile-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.brand-mark {
+  width: 31px;
+  height: 31px;
+  color: #173c31;
+  background: #c8ed89;
+}
+
+.brand-divider {
+  width: 1px;
+  height: 19px;
+  margin-left: 4px;
+  background: rgb(255 255 255 / 24%);
+}
+
+.brand-context {
+  color: #c8d6cf;
+  font-size: 10px;
+  letter-spacing: 1.4px;
+}
+
+.admin-profile {
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.profile-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #c8ed89;
+  background: #2d5548;
+  font-size: 11px;
+}
+
+.content {
+  width: min(1120px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 46px 0 25px;
+}
+
+.page-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 27px;
+}
+
+.eyebrow {
+  margin: 0 0 9px;
+  color: #7d8c83;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 1.5px;
+}
+
+.eyebrow span {
+  margin: 0 5px;
+  color: #b7c1ba;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 7px;
+  color: #1d3129;
+  font-size: clamp(29px, 4vw, 36px);
+  letter-spacing: -1.5px;
+  line-height: 1.1;
+}
+
+.subtitle {
+  margin-bottom: 0;
+  color: #7c8981;
+  font-size: 14px;
+}
+
+.view-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid #e0e9df;
+  border-radius: 20px;
+  color: #55705f;
+  background: #fff;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #76b74c;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 17px;
+  padding: 11px 13px;
+  border: 1px solid #e7ece7;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(34 61 47 / 3%);
+}
+
+.date-navigation {
+  gap: 9px;
+}
+
+.day-step {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e5ebe5;
+  border-radius: 8px;
+  color: #476254;
+  background: #fff;
+  cursor: pointer;
+  font-size: 22px;
+  line-height: 1;
+}
+
+.day-step:hover:not(:disabled) {
+  border-color: #9dc37b;
+  background: #f4f9ef;
+}
+
+.day-step:disabled {
+  color: #b7c0ba;
+  cursor: not-allowed;
+}
+
+.date-picker {
+  gap: 8px;
+  padding: 0 9px;
+  color: #63866a;
+}
+
+.calendar-icon {
+  font-size: 17px;
+}
+
+.date-picker input {
+  width: 134px;
+  border: 0;
+  outline: 0;
+  color: #31483b;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.court-filter {
+  gap: 11px;
+  color: #89958d;
+  font-size: 12px;
+}
+
+.court-filter select {
+  min-width: 128px;
+  padding: 9px 28px 9px 11px;
+  border: 1px solid #e5ebe5;
+  border-radius: 8px;
+  color: #33483c;
+  background: #fff;
+  font: inherit;
+  font-size: 12px;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 22px;
+}
+
+.summary-card {
+  min-width: 0;
+  padding: 17px 18px 16px;
+  border: 1px solid #e7ece7;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(34 61 47 / 3%);
+}
+
+.summary-topline {
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 13px;
+  color: #748279;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.summary-icon {
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.bookings-icon {
+  color: #5576a4;
+  background: #eef3fb;
+}
+
+.confirmed-icon,
+.hours-icon {
+  color: #4a8d59;
+  background: #edf6e9;
+}
+
+.courts-icon {
+  color: #9a7541;
+  background: #f8f2e7;
+}
+
+.summary-card > strong {
+  display: block;
+  color: #21372d;
+  font-size: 27px;
+  font-weight: 730;
+  letter-spacing: -1px;
+  line-height: 1;
+}
+
+.summary-card small {
+  display: block;
+  margin-top: 8px;
+  overflow: hidden;
+  color: #9aa49c;
+  font-size: 10px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.total-courts,
+.unit {
+  color: #a0aaa3;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.schedule-panel {
+  overflow: hidden;
+  border: 1px solid #e7ece7;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgb(34 61 47 / 3%);
+}
+
+.schedule-heading {
+  min-height: 81px;
+  justify-content: space-between;
+  padding: 18px 22px;
+  border-bottom: 1px solid #edf0ed;
+}
+
+.schedule-heading .eyebrow {
+  margin-bottom: 5px;
+  font-size: 9px;
+}
+
+h2 {
+  margin-bottom: 0;
+  color: #2d4036;
+  font-size: 17px;
+  font-weight: 680;
+  letter-spacing: -0.35px;
+}
+
+.booking-count {
+  padding: 6px 10px;
+  border-radius: 20px;
+  color: #587261;
+  background: #f0f5ee;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th {
+  padding: 13px 22px;
+  color: #98a39b;
+  background: #fbfcfb;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 1px;
+}
+
+td {
+  padding: 15px 22px;
+  border-top: 1px solid #f0f2f0;
+  color: #44554b;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+tbody tr:hover {
+  background: #fcfdfb;
+}
+
+.time-cell strong,
+.time-cell span,
+.player-info strong,
+.player-info span,
+.court-cell strong,
+.court-cell small {
+  display: block;
+}
+
+.time-cell strong,
+.player-info strong,
+.court-cell strong {
+  color: #33473b;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.time-cell span,
+.player-info span,
+.court-cell small {
+  margin-top: 4px;
+  color: #9aa49d;
+  font-size: 10px;
+}
+
+.player-cell {
+  gap: 10px;
+}
+
+.player-avatar {
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 33px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  color: #54745b;
+  background: #edf4e9;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.court-cell {
+  gap: 9px;
+}
+
+.court-marker {
+  width: 8px;
+  height: 26px;
+  border-radius: 5px;
+  background: #9bc477;
+}
+
+.duration-cell {
+  color: #6f7e74;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 650;
+  text-transform: capitalize;
+}
+
+.status-badge > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.status-confirmed {
+  color: #4a8756;
+  background: #edf6eb;
+}
+
+.status-cancelled {
+  color: #a36a62;
+  background: #fbefed;
+}
+
+.status-completed {
+  color: #62779a;
+  background: #eef2f8;
+}
+
+.state-message {
+  min-height: 200px;
+  padding: 35px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #829087;
+  text-align: center;
+  font-size: 12px;
+}
+
+.state-message strong {
+  color: #43574a;
+  font-size: 14px;
+}
+
+.empty-calendar {
+  margin-bottom: 4px;
+  color: #9bbd7e;
+  font-size: 27px;
+}
+
+.error-message {
+  color: #9b625a;
+}
+
+.error-message strong {
+  color: #824d46;
+}
+
+.retry-button {
+  margin-top: 5px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 7px;
+  color: #fff;
+  background: #315746;
+  cursor: pointer;
+  font: inherit;
+}
+
+.spinner {
+  width: 20px;
+  height: 20px;
+  border: 2px solid #dfebe0;
+  border-top-color: #63916b;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.page-footer {
+  padding: 20px 2px 0;
+  color: #9aa49d;
+  font-size: 10px;
+}
+
+.page-footer span {
+  margin: 0 4px;
+  color: #c2cbc3;
+}

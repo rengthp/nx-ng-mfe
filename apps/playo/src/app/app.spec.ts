@@ -2,14 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { NxWelcome } from './nx-welcome';
 import { Router, RouterModule } from '@angular/router';
+import { appRoutes } from './app.routes';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        RouterModule.forRoot([
-          { path: '', component: NxWelcome },
-        ]),
+        RouterModule.forRoot(appRoutes),
         App,
         NxWelcome,
       ],
@@ -35,7 +34,16 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain(
-      'Welcome playo'
+      'A little more'
     );
+  });
+
+  it('should link to login and court booking from the homepage', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('a[href="http://localhost:4201/"]')).toBeTruthy();
+    expect(compiled.querySelector('a[href="http://localhost:4203/"]')).toBeTruthy();
   });
 });

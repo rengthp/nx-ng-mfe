@@ -1,0 +1,198 @@
+<div class="booking-page">
+  <header class="site-header">
+    <a class="brand" [href]="homeHref" aria-label="Playo home">playo<span>.</span></a>
+    <span class="header-label"><span aria-hidden="true">🏸</span> COURT BOOKING</span>
+    <a class="back-link" [href]="homeHref"><span aria-hidden="true">←</span> Back to discover</a>
+  </header>
+
+  <main class="booking-content">
+    <section class="page-intro" aria-labelledby="page-title">
+      <p class="eyebrow"><span class="live-dot"></span> YOUR NEXT GAME STARTS HERE</p>
+      <h1 id="page-title">Find your <span>court.</span></h1>
+      <p>Pick a time, check what’s open, and get your rally on.</p>
+    </section>
+
+    @if (isLoadingCourts) {
+      <div class="loading-panel" role="status">Finding badminton courts…</div>
+    } @else if (errorMessage) {
+      <div class="error-panel" role="alert">
+        <p>{{ errorMessage }}</p>
+        <button type="button" class="text-button" (click)="retryCourts()">Try again</button>
+      </div>
+    } @else if (selectedCourt) {
+      <div class="booking-layout">
+        <section class="calendar-card" aria-labelledby="calendar-title">
+          <div class="calendar-card-header">
+            <div>
+              <p class="section-eyebrow">CHOOSE YOUR TIME</p>
+              <h2 id="calendar-title">When are you free?</h2>
+            </div>
+            <label class="court-select">
+              <span>Badminton court</span>
+              <select
+                [(ngModel)]="selectedCourtId"
+                (ngModelChange)="onCourtChange()"
+                [disabled]="isLoadingAvailability"
+              >
+                @for (court of courts; track court.id) {
+                  <option [ngValue]="court.id">{{ court.name }}</option>
+                }
+              </select>
+            </label>
+          </div>
+
+          <div class="time-section">
+            <div class="time-section-heading">
+              <div>
+                <h3>Select a time slot</h3>
+                <p>Availability on the calendar updates for your chosen hour.</p>
+              </div>
+              <span class="duration-pill">1 hour</span>
+            </div>
+            <div class="time-slots" aria-label="Available start times">
+              @for (slot of timeSlots; track slot.startTime) {
+                <button
+                  type="button"
+                  class="time-slot"
+                  [class.selected]="selectedStartTime === slot.startTime"
+                  [attr.aria-pressed]="selectedStartTime === slot.startTime"
+                  (click)="selectTimeSlot(slot)"
+                >
+                  {{ slot.label }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="calendar-heading">
+            <div>
+              <p class="section-eyebrow">LIVE COURT AVAILABILITY</p>
+              <h3>{{ monthLabel }}</h3>
+            </div>
+            <div class="month-controls">
+              <button
+                type="button"
+                class="month-button"
+                aria-label="Previous month"
+                [disabled]="!canGoToPreviousMonth || isLoadingAvailability"
+                (click)="goToPreviousMonth()"
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                class="month-button"
+                aria-label="Next month"
+                [disabled]="!canGoToNextMonth || isLoadingAvailability"
+                (click)="goToNextMonth()"
+              >
+                →
+              </button>
+            </div>
+          </div>
+
+          @if (availabilityError) {
+            <div class="availability-error" role="alert">
+              <span>{{ availabilityError }}</span>
+              <button type="button" class="text-button" (click)="retryAvailability()">
+                Retry
+              </button>
+            </div>
+          }
+
+          <div class="calendar-grid" role="grid" [attr.aria-label]="monthLabel">
+            @for (dayName of weekDays; track dayName) {
+              <span class="weekday" role="columnheader">{{ dayName }}</span>
+            }
+            @for (day of calendarDays; track $index) {
+              @if (day) {
+                <button
+                  type="button"
+                  class="calendar-day"
+                  [class.available]="isDateAvailable(day.date)"
+                  [class.unavailable]="!day.isPast && !isDateAvailable(day.date) && !isLoadingAvailability"
+                  [class.past]="day.isPast"
+                  [class.past-time]="isSelectedTimeInPast(day.date)"
+                  [disabled]="day.isPast || !isDateAvailable(day.date) || isLoadingAvailability"
+                  [attr.aria-label]="day.date + ', ' + dateStatus(day.date, day.isPast)"
+                  [attr.title]="dateStatus(day.date, day.isPast)"
+                  role="gridcell"
+                  (click)="selectDate(day.date, day.isPast)"
+                >
+                  <span class="day-number">{{ day.number }}</span>
+                  <span class="day-status">
+                    @if (isLoadingAvailability && !availabilityByDate[day.date] && !day.isPast) {
+                      <span class="status-dot checking"></span>
+                      Checking
+                    } @else if (isDateAvailable(day.date)) {
+                      <span class="status-dot open"></span>
+                      Available
+                    } @else if (isSelectedTimeInPast(day.date)) {
+                      Past time
+                    } @else if (!day.isPast && availabilityByDate[day.date]) {
+                      <span class="status-dot booked"></span>
+                      Booked
+                    } @else if (day.isPast) {
+                      Past
+                    } @else {
+                      —
+                    }
+                  </span>
+                </button>
+              } @else {
+                <span class="calendar-empty" aria-hidden="true"></span>
+              }
+            }
+          </div>
+
+          <div class="calendar-legend" aria-label="Availability key">
+            <span><i class="legend-dot open"></i> Available</span>
+            <span><i class="legend-dot booked"></i> Booked for this time</span>
+            <span><i class="legend-dot past"></i> Past date</span>
+          </div>
+
+          @if (isLoadingAvailability) {
+            <p class="availability-loading" role="status">
+              Checking this month’s availability…
+            </p>
+          }
+        </section>
+
+        <aside class="booking-summary" aria-labelledby="summary-title">
+          <div class="summary-top">
+            <p class="section-eyebrow">YOUR SESSION</p>
+            <span class="summary-icon" aria-hidden="true">🏸</span>
+          </div>
+          <h2 id="summary-title">{{ selectedCourt.name }}</h2>
+          <p class="court-location">{{ selectedCourt.surface }} court · Indoor</p>
+
+          <div class="summary-divider"></div>
+          <div class="summary-row">
+            <span>Selected time</span>
+            <strong>{{ selectedTimeSlotLabel }}</strong>
+          </div>
+          <div class="summary-row">
+            <span>Duration</span>
+            <strong>1 hour</strong>
+          </div>
+          <div class="summary-row price-row">
+            <span>Court price</span>
+            <strong>₹{{ selectedCourt.hourlyRate }} <small>/ hour</small></strong>
+          </div>
+
+          <div class="summary-tip">
+            <span aria-hidden="true">✳</span>
+            <p>Choose an available date on the calendar to add your details and confirm.</p>
+          </div>
+          <p class="summary-footnote">No charge until your booking is confirmed.</p>
+        </aside>
+      </div>
+    }
+  </main>
+
+  <footer class="site-footer">
+    <a class="footer-brand" [href]="homeHref">playo<span>.</span></a>
+    <p>Find your game. Find your people.</p>
+    <span>© 2025 Playo</span>
+  </footer>
+</div>

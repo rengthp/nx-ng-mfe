@@ -20,6 +20,7 @@
         "./apps/dashboard/src/app/remote-entry/entry.routes.ts"
       ],
       "data-access-user": ["./libs/shared/data-access-user/src/index.ts"],
+      "booking-service": ["./booking/src/app/services/booking.service.ts"],
       "booking/Routes": ["./booking/src/app/remote-entry/entry.routes.ts"]
     }
   },

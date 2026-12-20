@@ -1,0 +1,154 @@
+<div class="booking-page">
+  <header class="site-header">
+    <a class="brand" [href]="homeHref" aria-label="Playo home">playo<span>.</span></a>
+    <span class="header-label"><span aria-hidden="true">🏸</span> COURT BOOKING</span>
+    <a class="back-link" routerLink="../"><span aria-hidden="true">←</span> Change time</a>
+  </header>
+
+  <main class="booking-content">
+    <section class="page-intro" aria-labelledby="confirmation-title">
+      <p class="eyebrow"><span class="live-dot"></span> ONE MORE STEP</p>
+      <h1 id="confirmation-title">Let’s make it <span>official.</span></h1>
+      <p>Your court is waiting. Add your contact details to confirm the booking.</p>
+    </section>
+
+    @if (errorMessage && !selection) {
+      <div class="error-panel" role="alert">
+        <p>{{ errorMessage }}</p>
+        <a class="text-button" routerLink="../">Back to availability</a>
+      </div>
+    } @else if (selection) {
+      <div class="confirmation-layout">
+        <section class="confirmation-card" aria-labelledby="contact-title">
+          @if (confirmedBooking) {
+            <div class="confirmation-success" role="status">
+              <h2>Booking confirmed!</h2>
+              <p>
+                You’re all set, {{ confirmedBooking.customerName }}. Your booking
+                reference is <strong>#{{ confirmedBooking.id }}</strong>.
+              </p>
+            </div>
+          } @else {
+            <p class="section-eyebrow">PLAYER DETAILS</p>
+            <h1 id="contact-title">Who’s playing?</h1>
+            <p class="confirmation-copy">
+              We’ll use these details for your booking confirmation.
+            </p>
+
+            <form
+              class="contact-form"
+              #contactForm="ngForm"
+              (ngSubmit)="confirmBooking(contactForm)"
+              novalidate
+            >
+              <label class="contact-field" for="customer-name">
+                Full name
+                <input
+                  id="customer-name"
+                  name="customerName"
+                  [(ngModel)]="customerName"
+                  #nameField="ngModel"
+                  type="text"
+                  autocomplete="name"
+                  placeholder="Your name"
+                  required
+                  minlength="2"
+                />
+                @if (nameField.invalid && (nameField.touched || contactForm.submitted)) {
+                  <span class="form-error">Enter your name to continue.</span>
+                }
+              </label>
+
+              <label class="contact-field" for="customer-phone">
+                Phone number
+                <input
+                  id="customer-phone"
+                  name="customerPhone"
+                  [(ngModel)]="customerPhone"
+                  #phoneField="ngModel"
+                  type="tel"
+                  autocomplete="tel"
+                  placeholder="+91 98765 43210"
+                  pattern="^[+]?[0-9][0-9 ()-]{7,17}$"
+                  required
+                />
+                @if (phoneField.invalid && (phoneField.touched || contactForm.submitted)) {
+                  <span class="form-error">Enter a valid phone number.</span>
+                }
+              </label>
+
+              <label class="contact-field" for="customer-email">
+                Email address
+                <input
+                  id="customer-email"
+                  name="customerEmail"
+                  [(ngModel)]="customerEmail"
+                  #emailField="ngModel"
+                  type="email"
+                  autocomplete="email"
+                  placeholder="you@example.com"
+                  required
+                />
+                @if (emailField.invalid && (emailField.touched || contactForm.submitted)) {
+                  <span class="form-error">Enter a valid email address.</span>
+                }
+              </label>
+
+              @if (errorMessage) {
+                <p class="booking-error" role="alert">{{ errorMessage }}</p>
+              }
+
+              <button
+                class="confirm-button"
+                type="submit"
+                [disabled]="contactForm.invalid || isSubmitting || isLoadingCourt"
+              >
+                {{ isSubmitting ? 'Confirming booking…' : 'Confirm booking' }}
+                @if (!isSubmitting) {
+                  <span aria-hidden="true">↗</span>
+                }
+              </button>
+            </form>
+          }
+        </section>
+
+        <aside class="confirmation-summary" aria-labelledby="booking-summary-title">
+          <p class="section-eyebrow">BOOKING SUMMARY</p>
+          @if (isLoadingCourt) {
+            <p class="confirmation-copy" role="status">Loading court details…</p>
+          } @else if (court) {
+            <h2 id="booking-summary-title">{{ court.name }}</h2>
+            <p class="court-location">{{ court.surface }} court · Indoor</p>
+            <div class="summary-divider"></div>
+            <div class="summary-row">
+              <span>Date</span>
+              <strong>{{ formattedDate }}</strong>
+            </div>
+            <div class="summary-row">
+              <span>Time</span>
+              <strong>{{ formattedTime }}</strong>
+            </div>
+            <div class="summary-row">
+              <span>Duration</span>
+              <strong>1 hour</strong>
+            </div>
+            <div class="summary-row price-row">
+              <span>Total</span>
+              <strong>₹{{ court.hourlyRate }}</strong>
+            </div>
+          }
+          <div class="summary-tip">
+            <span aria-hidden="true">✳</span>
+            <p>Your contact details will only be used for this booking.</p>
+          </div>
+        </aside>
+      </div>
+    }
+  </main>
+
+  <footer class="site-footer">
+    <a class="footer-brand" [href]="homeHref">playo<span>.</span></a>
+    <p>Find your game. Find your people.</p>
+    <span>© 2025 Playo</span>
+  </footer>
+</div>

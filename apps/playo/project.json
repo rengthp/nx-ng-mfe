@@ -73,7 +73,8 @@
           "buildTarget": "playo:build:production"
         },
         "development": {
-          "buildTarget": "playo:build:development"
+          "buildTarget": "playo:build:development",
+          "devRemotes": ["login", "booking"]
         }
       }
     },

@@ -1,0 +1,620 @@
+<div class="dashboard">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Courtly admin home">
+      <span class="brand-mark">C</span>
+      <span>Courtly</span>
+      <span class="brand-divider"></span>
+      <span class="brand-context">ADMIN</span>
+    </a>
+    <div class="admin-profile">
+      <span class="profile-avatar">AD</span>
+      <span class="profile-name">Admin</span>
+    </div>
+  </header>
+
+  <main class="content">
+    <section class="page-heading">
+      <div>
+        <p class="eyebrow">OPERATIONS <span>/</span> BOOKINGS</p>
+        <h1>Booking management</h1>
+        <p class="subtitle">Your courts, your schedule, all in one place.</p>
+      </div>
+      <span class="view-label"><span class="live-dot"></span> Admin view</span>
+    </section>
+
+    <section class="toolbar" aria-label="Schedule and booking filters">
+      <div class="date-navigation">
+        <button
+          class="day-step"
+          type="button"
+          aria-label="Previous period"
+          [disabled]="!canMovePrevious"
+          (click)="moveDate(-1)"
+        >
+          ‹
+        </button>
+        <label class="date-picker">
+          <span class="calendar-icon" aria-hidden="true">▦</span>
+          <input
+            type="date"
+            [value]="selectedDate"
+            [min]="minimumDate"
+            aria-label="Choose a booking date"
+            (change)="onDateChange($event)"
+          />
+        </label>
+        <button
+          class="day-step"
+          type="button"
+          aria-label="Next period"
+          (click)="moveDate(1)"
+        >
+          ›
+        </button>
+      </div>
+
+      <div class="view-switch" role="group" aria-label="Schedule view">
+        <button
+          type="button"
+          [class.active]="scheduleView === 'day'"
+          [attr.aria-pressed]="scheduleView === 'day'"
+          (click)="setScheduleView('day')"
+        >
+          Day
+        </button>
+        <button
+          type="button"
+          [class.active]="scheduleView === 'week'"
+          [attr.aria-pressed]="scheduleView === 'week'"
+          (click)="setScheduleView('week')"
+        >
+          Week
+        </button>
+        <button
+          type="button"
+          [class.active]="scheduleView === 'month'"
+          [attr.aria-pressed]="scheduleView === 'month'"
+          (click)="setScheduleView('month')"
+        >
+          Month
+        </button>
+      </div>
+
+      <div class="schedule-filters">
+        <label class="filter-field">
+          <span>Court</span>
+          <select
+            [value]="selectedCourtId"
+            aria-label="Filter by court"
+            (change)="onCourtFilterChange($event)"
+          >
+            <option value="0">All courts</option>
+            @for (court of courts; track court.id) {
+            <option [value]="court.id">{{ court.name }}</option>
+            }
+          </select>
+        </label>
+        <label class="filter-field">
+          <span>Status</span>
+          <select
+            [value]="selectedStatus"
+            aria-label="Filter by booking status"
+            (change)="onStatusFilterChange($event)"
+          >
+            <option value="all">All statuses</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </label>
+        <label class="search-field">
+          <span aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            placeholder="Search customers"
+            aria-label="Search customers"
+            [(ngModel)]="customerSearch"
+          />
+        </label>
+      </div>
+    </section>
+
+    <section class="summary-grid" aria-label="Daily booking summary">
+      <article class="summary-card">
+        <div class="summary-topline">
+          <span>Total bookings</span>
+          <span class="summary-icon bookings-icon" aria-hidden="true">▤</span>
+        </div>
+        <strong>{{ dateBookings.length }}</strong>
+        <small>for {{ dateLabel }}</small>
+      </article>
+      <article class="summary-card">
+        <div class="summary-topline">
+          <span>Confirmed</span>
+          <span class="summary-icon confirmed-icon" aria-hidden="true">✓</span>
+        </div>
+        <strong>{{ confirmedCount }}</strong>
+        <small>ready to play</small>
+      </article>
+      <article class="summary-card">
+        <div class="summary-topline">
+          <span>Courts booked</span>
+          <span class="summary-icon courts-icon" aria-hidden="true">⌂</span>
+        </div>
+        <strong
+          >{{ bookedCourtCount }}<span class="total-courts">
+            / {{ courts.length }}</span
+          ></strong
+        >
+        <small>with confirmed bookings</small>
+      </article>
+      <article class="summary-card">
+        <div class="summary-topline">
+          <span>Hours booked</span>
+          <span class="summary-icon hours-icon" aria-hidden="true">◷</span>
+        </div>
+        <strong>{{ bookedHours }}<span class="unit">h</span></strong>
+        <small>confirmed court time</small>
+      </article>
+    </section>
+
+    <section class="analytics-panel" aria-label="Booking analytics">
+      <header class="analytics-heading">
+        <div>
+          <p class="eyebrow">PERFORMANCE</p>
+          <h2>Booking analytics</h2>
+        </div>
+        <div class="analytics-range">
+          <label>
+            <span>From</span>
+            <input
+              type="date"
+              aria-label="Analytics start date"
+              [(ngModel)]="analyticsStartDate"
+              (ngModelChange)="onAnalyticsRangeChange()"
+            />
+          </label>
+          <span class="range-separator">to</span>
+          <label>
+            <span>To</span>
+            <input
+              type="date"
+              aria-label="Analytics end date"
+              [(ngModel)]="analyticsEndDate"
+              (ngModelChange)="onAnalyticsRangeChange()"
+            />
+          </label>
+        </div>
+      </header>
+      <div class="analytics-grid">
+        <article class="analytics-card revenue-card">
+          <span class="analytics-icon" aria-hidden="true">₹</span>
+          <div>
+            <small>Revenue</small>
+            <strong>{{ formatCurrency(analyticsRevenue) }}</strong>
+          </div>
+        </article>
+        <article class="analytics-card utilization-card">
+          <span class="analytics-icon" aria-hidden="true">↗</span>
+          <div>
+            <small>Court utilization</small>
+            <strong>{{ analyticsUtilization }}<span>%</span></strong>
+          </div>
+          <div
+            class="utilization-track"
+            role="progressbar"
+            aria-label="Court utilization"
+            [attr.aria-valuenow]="analyticsUtilization"
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            <span [style.width.%]="analyticsUtilization"></span>
+          </div>
+        </article>
+        <article class="analytics-card">
+          <span
+            class="analytics-icon bookings-analytics-icon"
+            aria-hidden="true"
+            >▤</span
+          >
+          <div>
+            <small>Bookings</small>
+            <strong>{{ analyticsBookings.length }}</strong>
+          </div>
+        </article>
+        <article class="analytics-card">
+          <span class="analytics-icon hours-analytics-icon" aria-hidden="true"
+            >◷</span
+          >
+          <div>
+            <small>Booked court hours</small>
+            <strong>{{ analyticsBookedHours.toFixed(1) }}<span>h</span></strong>
+          </div>
+        </article>
+      </div>
+      <p class="analytics-note">
+        Confirmed and completed bookings · utilization based on 14 open hours
+        per active court each day
+      </p>
+    </section>
+
+    <section class="schedule-panel">
+      <header class="schedule-heading">
+        <div>
+          <p class="eyebrow">{{ scheduleHeading }}</p>
+          <h2>{{ scheduleTitle }}</h2>
+        </div>
+        <span class="booking-count">{{ visibleBookings.length }} bookings</span>
+      </header>
+
+      @if (isLoading) {
+      <div class="state-message" role="status">
+        <span class="spinner"></span>
+        Loading bookings…
+      </div>
+      } @else if (errorMessage) {
+      <div class="state-message error-message" role="alert">
+        <strong>Couldn’t load the schedule</strong>
+        <span>{{ errorMessage }}</span>
+        <button type="button" class="retry-button" (click)="moveDate(0)">
+          Try again
+        </button>
+      </div>
+      } @else if (visibleBookings.length === 0) {
+      <div class="state-message empty-message">
+        <span class="empty-calendar" aria-hidden="true">▦</span>
+        <strong>No bookings match these filters</strong>
+        <span>Try another date or adjust your court, status, or search.</span>
+      </div>
+      } @else if (scheduleView === 'day') {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">TIME</th>
+              <th scope="col">PLAYER</th>
+              <th scope="col">COURT</th>
+              <th scope="col">DURATION</th>
+              <th scope="col">STATUS</th>
+              <th scope="col"><span class="visually-hidden">DETAILS</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (booking of visibleBookings; track booking.id) {
+            <tr>
+              <td class="time-cell">
+                <strong>{{ formatTime(booking.startTime) }}</strong>
+                <span>to {{ formatTime(booking.endTime) }}</span>
+              </td>
+              <td>
+                <div class="player-cell">
+                  <span class="player-avatar"
+                    >{{ initials(booking.customerName) }}</span
+                  >
+                  <span class="player-info">
+                    <strong>{{ booking.customerName }}</strong>
+                    <span>{{ booking.customerEmail || 'Guest booking' }}</span>
+                  </span>
+                </div>
+              </td>
+              <td>
+                <div class="court-cell">
+                  <span class="court-marker"></span>
+                  <span>
+                    <strong
+                      >{{ courtFor(booking)?.name || 'Court ' + booking.courtId
+                      }}</strong
+                    >
+                    <small
+                      >{{ courtFor(booking)?.sport || 'Court booking' }}</small
+                    >
+                  </span>
+                </div>
+              </td>
+              <td class="duration-cell">{{ formatDuration(booking) }}</td>
+              <td>
+                <span
+                  class="status-badge"
+                  [class.status-confirmed]="booking.status === 'confirmed'"
+                  [class.status-cancelled]="booking.status === 'cancelled'"
+                  [class.status-completed]="booking.status === 'completed'"
+                >
+                  <span></span>{{ booking.status }}
+                </span>
+              </td>
+              <td class="details-cell">
+                <button
+                  type="button"
+                  class="details-button"
+                  (click)="openBooking(booking)"
+                >
+                  Details
+                </button>
+              </td>
+            </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      } @else if (scheduleView === 'week') {
+      <div class="week-grid">
+        @for (date of scheduleDates; track date) {
+        <section class="week-day" [class.selected-day]="date === selectedDate">
+          <button
+            type="button"
+            class="calendar-date-heading"
+            [disabled]="date < minimumDate"
+            (click)="selectDate(date)"
+          >
+            <span>{{ date | date: 'EEE':undefined:'en-US' }}</span>
+            <strong>{{ date | date: 'd':undefined:'en-US' }}</strong>
+          </button>
+          <div class="week-events">
+            @for (booking of bookingsForDate(date); track booking.id) {
+            <button
+              type="button"
+              class="calendar-booking"
+              [class.event-cancelled]="booking.status === 'cancelled'"
+              [class.event-completed]="booking.status === 'completed'"
+              (click)="openBooking(booking)"
+            >
+              <strong>{{ formatTime(booking.startTime) }}</strong>
+              <span>{{ booking.customerName }}</span>
+              <small>{{ courtFor(booking)?.name }}</small>
+            </button>
+            }
+          </div>
+        </section>
+        }
+      </div>
+      } @else {
+      <div class="month-grid">
+        <div class="month-weekdays" aria-hidden="true">
+          @for (weekday of ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+          track weekday) {
+          <span>{{ weekday }}</span>
+          }
+        </div>
+        <div class="month-days">
+          @for (date of scheduleDates; track date) {
+          <section
+            class="month-day"
+            [class.outside-month]="date.slice(0, 7) !== selectedDate.slice(0, 7)"
+            [class.selected-day]="date === selectedDate"
+          >
+            <button
+              type="button"
+              class="month-date"
+              [disabled]="date < minimumDate"
+              (click)="selectDate(date)"
+            >
+              {{ date | date: 'd':undefined:'en-US' }}
+            </button>
+            <div class="month-events">
+              @for ( booking of bookingsForDate(date).slice(0, 3); track
+              booking.id ) {
+              <button
+                type="button"
+                class="month-event"
+                [class.event-cancelled]="booking.status === 'cancelled'"
+                [class.event-completed]="booking.status === 'completed'"
+                (click)="openBooking(booking)"
+              >
+                {{ formatTime(booking.startTime) }}
+                <span>{{ booking.customerName }}</span>
+              </button>
+              } @if (bookingsForDate(date).length > 3) {
+              <small class="more-events"
+                >+{{ bookingsForDate(date).length - 3 }} more</small
+              >
+              }
+            </div>
+          </section>
+          }
+        </div>
+      </div>
+      }
+    </section>
+    <footer class="page-footer">
+      Courtly <span>·</span> Court operations dashboard
+    </footer>
+  </main>
+
+  @if (selectedBooking; as booking) {
+  <div class="modal-backdrop">
+    <section
+      class="booking-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="booking-modal-title"
+    >
+      <header class="modal-heading">
+        <div>
+          <p class="eyebrow">BOOKING DETAILS</p>
+          <h2 id="booking-modal-title">
+            {{ isEditing ? 'Edit booking' : booking.customerName }}
+          </h2>
+        </div>
+        <button
+          type="button"
+          class="modal-close"
+          aria-label="Close booking details"
+          [disabled]="isMutating"
+          (click)="closeBookingDetails()"
+        >
+          ×
+        </button>
+      </header>
+
+      @if (actionError) {
+      <p class="modal-error" role="alert">{{ actionError }}</p>
+      } @if (isEditing && editDraft) {
+      <form class="booking-form" (ngSubmit)="saveBooking()">
+        <label>
+          <span>Customer name</span>
+          <input
+            type="text"
+            name="customerName"
+            [(ngModel)]="editDraft.customerName"
+            required
+          />
+        </label>
+        <div class="form-columns">
+          <label>
+            <span>Email</span>
+            <input
+              type="email"
+              name="customerEmail"
+              [(ngModel)]="editDraft.customerEmail"
+            />
+          </label>
+          <label>
+            <span>Phone</span>
+            <input
+              type="tel"
+              name="customerPhone"
+              [(ngModel)]="editDraft.customerPhone"
+            />
+          </label>
+        </div>
+        <label>
+          <span>Court</span>
+          <select name="courtId" [(ngModel)]="editDraft.courtId" required>
+            @for (court of courts; track court.id) {
+            <option [ngValue]="court.id">{{ court.name }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          <span>Date</span>
+          <input
+            type="date"
+            name="date"
+            [min]="minimumDate"
+            [(ngModel)]="editDraft.date"
+            required
+          />
+        </label>
+        <div class="form-columns">
+          <label>
+            <span>Start time</span>
+            <input
+              type="time"
+              name="startTime"
+              [(ngModel)]="editDraft.startTime"
+              required
+            />
+          </label>
+          <label>
+            <span>End time</span>
+            <input
+              type="time"
+              name="endTime"
+              [(ngModel)]="editDraft.endTime"
+              required
+            />
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button
+            type="button"
+            class="secondary-button"
+            [disabled]="isMutating"
+            (click)="isEditing = false"
+          >
+            Keep current details
+          </button>
+          <button type="submit" class="primary-button" [disabled]="isMutating">
+            {{ isMutating ? 'Saving…' : 'Save changes' }}
+          </button>
+        </div>
+      </form>
+      } @else {
+      <div class="booking-detail-list">
+        <div>
+          <span>Customer</span>
+          <strong>{{ booking.customerName }}</strong>
+        </div>
+        <div>
+          <span>Email</span>
+          <strong>{{ booking.customerEmail || 'Not provided' }}</strong>
+        </div>
+        <div>
+          <span>Phone</span>
+          <strong>{{ booking.customerPhone || 'Not provided' }}</strong>
+        </div>
+        <div>
+          <span>Court</span>
+          <strong
+            >{{ courtFor(booking)?.name || 'Court ' + booking.courtId }}</strong
+          >
+        </div>
+        <div>
+          <span>Date</span>
+          <strong>{{ formatLongDate(booking.date) }}</strong>
+        </div>
+        <div>
+          <span>Time</span>
+          <strong
+            >{{ formatTime(booking.startTime) }} – {{
+            formatTime(booking.endTime) }}</strong
+          >
+        </div>
+        <div>
+          <span>Status</span>
+          <strong class="detail-status">{{ booking.status }}</strong>
+        </div>
+      </div>
+
+      @if (booking.status === 'confirmed') { @if (confirmingCancellation) {
+      <div class="cancel-confirmation" role="alert">
+        <span>Cancel this booking?</span>
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="isMutating"
+          (click)="confirmingCancellation = false"
+        >
+          Keep booking
+        </button>
+        <button
+          type="button"
+          class="danger-button"
+          [disabled]="isMutating"
+          (click)="changeBookingStatus('cancelled')"
+        >
+          {{ isMutating ? 'Cancelling…' : 'Confirm cancellation' }}
+        </button>
+      </div>
+      } @else {
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="isMutating"
+          (click)="isEditing = false; startEditing()"
+        >
+          Edit booking
+        </button>
+        <button
+          type="button"
+          class="danger-button"
+          [disabled]="isMutating"
+          (click)="confirmingCancellation = true"
+        >
+          Cancel booking
+        </button>
+        <button
+          type="button"
+          class="primary-button"
+          [disabled]="isMutating"
+          (click)="changeBookingStatus('completed')"
+        >
+          {{ isMutating ? 'Updating…' : 'Mark completed' }}
+        </button>
+      </div>
+      } } }
+    </section>
+  </div>
+  }
+</div>

@@ -62,7 +62,10 @@
       "defaultConfiguration": "development",
       "options": {
         "port": 4203,
-        "publicHost": "http://localhost:4203"
+        "publicHost": "http://localhost:4203",
+        "headers": {
+          "Access-Control-Allow-Origin": "http://localhost:4200"
+        }
       },
       "configurations": {
         "production": {

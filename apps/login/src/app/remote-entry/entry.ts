@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { UserService } from '../../../../../libs/shared/data-access-user/src'
+import { UserService } from 'data-access-user';
 import { inject } from '@angular/core';
 
 @Component({
@@ -21,7 +21,9 @@ import { inject } from '@angular/core';
         </label>
         <button type="submit">Login</button>
       </form>
-      <div *ngIf="isLoggedIn$ | async">User is logged in!</div>
+      @if (isLoggedIn$ | async) {
+        <div>User is logged in!</div>
+      }
     </div>
   `,
   styles: [
