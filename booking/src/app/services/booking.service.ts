@@ -49,7 +49,12 @@ export interface CreateBookingRequest {
   endTime: string;
 }
 
-export type UpdateBookingRequest = Partial<CreateBookingRequest>;
+export type UpdateBookingRequest = Partial<
+  Omit<CreateBookingRequest, 'customerPhone' | 'customerEmail'>
+> & {
+  customerPhone?: string | null;
+  customerEmail?: string | null;
+};
 
 export interface BookingFilters {
   date?: string;
@@ -72,9 +77,8 @@ export interface CourtAvailability {
 /* ---------------- Service ---------------- */
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
-
 export class BookingService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = 'http://localhost:3000/api';
@@ -101,11 +105,14 @@ export class BookingService {
     return this.http.delete<Court>(`${this.baseUrl}/courts/${id}`);
   }
 
-  getAvailability(courtId: number, date: string): Observable<CourtAvailability> {
+  getAvailability(
+    courtId: number,
+    date: string,
+  ): Observable<CourtAvailability> {
     const params = new HttpParams().set('date', date);
     return this.http.get<CourtAvailability>(
       `${this.baseUrl}/courts/${courtId}/availability`,
-      { params }
+      { params },
     );
   }
 
@@ -156,19 +163,21 @@ export class BookingService {
       customerName: 'Guest',
       date,
       startTime,
-      endTime
+      endTime,
     });
   }
 
-  updateBooking(id: number, payload: UpdateBookingRequest): Observable<Booking> {
+  updateBooking(
+    id: number,
+    payload: UpdateBookingRequest,
+  ): Observable<Booking> {
     return this.http.put<Booking>(`${this.baseUrl}/bookings/${id}`, payload);
   }
 
   updateBookingStatus(id: number, status: BookingStatus): Observable<Booking> {
-    return this.http.patch<Booking>(
-      `${this.baseUrl}/bookings/${id}/status`,
-      { status }
-    );
+    return this.http.patch<Booking>(`${this.baseUrl}/bookings/${id}/status`, {
+      status,
+    });
   }
 
   cancelBooking(id: number): Observable<Booking> {

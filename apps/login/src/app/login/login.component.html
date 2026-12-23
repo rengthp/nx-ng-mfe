@@ -7,13 +7,20 @@
         <span class="court-center"></span>
         <span class="shuttle-mark">✳</span>
       </div>
-      <p class="eyebrow"><span class="live-dot"></span> YOUR CITY. YOUR COURT. YOUR CREW.</p>
+      <p class="eyebrow">
+        <span class="live-dot"></span> YOUR CITY. YOUR COURT. YOUR CREW.
+      </p>
       <div class="welcome-copy">
         <p class="panel-kicker">GOOD TO SEE YOU AGAIN</p>
         <h2>A little more<br />play in your <span>day.</span></h2>
-        <p>Pick up where you left off. Your next game and your people are waiting.</p>
+        <p>
+          Pick up where you left off. Your next game and your people are
+          waiting.
+        </p>
       </div>
-      <p class="panel-footnote"><span aria-hidden="true">✳</span> Good games. Great people.</p>
+      <p class="panel-footnote">
+        <span aria-hidden="true">✳</span> Good games. Great people.
+      </p>
     </aside>
 
     <section class="login-card" aria-labelledby="login-title">
@@ -63,7 +70,9 @@
               type="button"
               class="toggle-password"
               (click)="togglePassword()"
-              [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'"
+              [attr.aria-label]="
+                showPassword ? 'Hide password' : 'Show password'
+              "
             >
               {{ showPassword ? 'Hide' : 'Show' }}
             </button>
@@ -92,6 +101,12 @@
           </div>
         }
 
+        @if (statusMessage) {
+          <div class="alert-success" role="status" aria-live="polite">
+            {{ statusMessage }}
+          </div>
+        }
+
         <button type="submit" class="submit-btn" [disabled]="isSubmitting">
           @if (isSubmitting) {
             <span class="spinner"></span>
@@ -104,7 +119,10 @@
       </form>
 
       <p class="demo-hint">
-        Demo credentials: <strong>demo@example.com</strong> / <strong>password123</strong>
+        Player: <strong>demo&#64;example.com</strong> /
+        <strong>password123</strong><br />
+        Admin: <strong>admin&#64;example.com</strong> /
+        <strong>admin123</strong>
       </p>
     </section>
   </main>

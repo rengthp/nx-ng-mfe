@@ -14,7 +14,7 @@ const config: ModuleFederationConfig = {
    * declare module 'my-external-remote';
    *
    */
-  remotes: ['login', 'dashboard', 'booking'],
+  remotes: ['login', 'dashboard', 'booking', 'userDashboard'],
 };
 
 /**

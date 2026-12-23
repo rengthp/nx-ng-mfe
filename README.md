@@ -15,13 +15,18 @@ book an available court slot.
   reference and court details.
 - **Sign in:** Use the demo sign-in form to continue to the app.
 
-The sign-in flow is currently a frontend demo and is not connected to an
-authentication service. Demo credentials:
+Sign in to manage bookings. The Express mock API issues a short-lived,
+development-only bearer token; the app keeps the session in browser storage
+and sends the token with protected API requests.
 
 ```text
-Email:    demo@example.com
-Password: password123
+Player:   demo@example.com / password123
+Admin:    admin@example.com / admin123
 ```
+
+Players are sent to their upcoming bookings. Administrators are sent to the
+booking-management dashboard. Court discovery, availability, and booking
+creation remain available without signing in.
 
 ## Run locally
 
@@ -46,8 +51,10 @@ npm run dev:playo
 ```
 
 The Playo app is served at [http://localhost:4200](http://localhost:4200).
-Its login and booking remotes run on ports `4201` and `4203`; Nx starts these
-development remotes with the app. The mock API runs on port `3000`.
+Nx starts its login, booking, player-dashboard, and admin-dashboard remotes
+with the host.
+
+The mock API runs on port `3000`.
 
 The mock server keeps courts and bookings in memory, so changes are reset when
 it restarts.
@@ -60,5 +67,10 @@ Build the Playo app:
 npm run build:playo
 ```
 
-The app shell is in `apps/playo`, the sign-in remote is in `apps/login`, and
-the court-booking remote is in `booking`.
+Build the player dashboard separately with `npm run build:user-dashboard`.
+The app shell is in `apps/playo`, sign-in is in `apps/login`, the player
+dashboard is in `apps/user-dashboard`, the admin dashboard is in
+`apps/dashboard`, and court booking is in `booking`.
+
+The mock credentials and signing secret are for local development only and
+must not be used as production authentication.

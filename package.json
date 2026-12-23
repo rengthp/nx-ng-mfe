@@ -7,11 +7,14 @@
     "dev:login": "nx serve login",
     "dev:dashboard": "nx serve dashboard",
     "dev:booking": "nx serve booking",
+    "dev:user-dashboard": "nx serve userDashboard",
     "dev:mock-server": "node mock-server/server.js",
+    "test:mock-server": "node --test mock-server/server.test.js",
     "build:playo": "nx build playo",
     "build:login": "nx build login",
     "build:dashboard": "nx build dashboard",
-    "build:booking": "nx build booking"
+    "build:booking": "nx build booking",
+    "build:user-dashboard": "nx build userDashboard"
   },
   "devDependencies": {
     "@angular-devkit/build-angular": "~22.0.4",

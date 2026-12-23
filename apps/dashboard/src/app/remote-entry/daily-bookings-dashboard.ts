@@ -16,6 +16,7 @@ import {
   Court,
   UpdateBookingRequest,
 } from 'booking-service';
+import { BookingDetails } from 'booking-ui';
 import {
   catchError,
   finalize,
@@ -29,20 +30,10 @@ import {
 type ScheduleView = 'day' | 'week' | 'month';
 type StatusFilter = BookingStatus | 'all';
 
-interface BookingEditForm {
-  courtId: number;
-  customerName: string;
-  customerPhone: string;
-  customerEmail: string;
-  date: string;
-  startTime: string;
-  endTime: string;
-}
-
 @Component({
   selector: 'ng-mf-daily-bookings-dashboard',
   standalone: true,
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, BookingDetails],
   providers: [BookingService],
   templateUrl: './daily-bookings-dashboard.html',
   styleUrl: './daily-bookings-dashboard.scss',
@@ -64,10 +55,7 @@ export class DailyBookingsDashboard implements OnInit {
   analyticsStartDate = this.minimumDate;
   analyticsEndDate = this.getDateOffset(6);
   selectedBooking: Booking | null = null;
-  editDraft: BookingEditForm | null = null;
-  isEditing = false;
   isMutating = false;
-  confirmingCancellation = false;
   actionError = '';
   isLoading = false;
   errorMessage = '';
@@ -398,48 +386,20 @@ export class DailyBookingsDashboard implements OnInit {
 
   openBooking(booking: Booking): void {
     this.selectedBooking = booking;
-    this.isEditing = false;
-    this.confirmingCancellation = false;
     this.actionError = '';
   }
 
   closeBookingDetails(): void {
     if (!this.isMutating) {
       this.selectedBooking = null;
-      this.editDraft = null;
-      this.isEditing = false;
-      this.confirmingCancellation = false;
       this.actionError = '';
     }
   }
 
-  startEditing(): void {
-    if (!this.selectedBooking || this.selectedBooking.status !== 'confirmed') {
+  saveBooking(payload: UpdateBookingRequest): void {
+    if (!this.selectedBooking || this.isMutating) {
       return;
     }
-    const booking = this.selectedBooking;
-    this.editDraft = {
-      courtId: booking.courtId,
-      customerName: booking.customerName,
-      customerPhone: booking.customerPhone ?? '',
-      customerEmail: booking.customerEmail ?? '',
-      date: booking.date,
-      startTime: booking.startTime,
-      endTime: booking.endTime,
-    };
-    this.isEditing = true;
-    this.actionError = '';
-  }
-
-  saveBooking(): void {
-    if (!this.selectedBooking || !this.editDraft || this.isMutating) {
-      return;
-    }
-    const payload: UpdateBookingRequest = {
-      ...this.editDraft,
-      customerPhone: this.editDraft.customerPhone || undefined,
-      customerEmail: this.editDraft.customerEmail || undefined,
-    };
     this.performBookingMutation(
       this.bookingService.updateBooking(this.selectedBooking.id, payload),
     );
@@ -535,8 +495,6 @@ export class DailyBookingsDashboard implements OnInit {
                 a.startTime.localeCompare(b.startTime),
             );
           this.selectedBooking = booking;
-          this.isEditing = false;
-          this.confirmingCancellation = false;
           this.changeDetector.detectChanges();
         },
         error: (error: unknown) => {

@@ -74,7 +74,7 @@
         },
         "development": {
           "buildTarget": "playo:build:development",
-          "devRemotes": ["login", "booking"]
+          "devRemotes": ["login", "booking", "dashboard", "userDashboard"]
         }
       }
     },

@@ -19,7 +19,7 @@ interface Game {
   styleUrl: './nx-welcome.scss',
 })
 export class NxWelcome {
-  protected readonly loginHref = getRemoteAppHref('/login', 4201);
+  protected readonly loginHref = '/login';
   protected readonly bookingHref = getRemoteAppHref('/booking', 4203);
   protected activeFilter = 'All games';
 

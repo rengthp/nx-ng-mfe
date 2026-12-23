@@ -41,7 +41,7 @@
 .header-actions { gap: 20px; }
 .city { color: #78847b; font-size: 10px; }
 .city span { margin-right: 4px; color: #77964f; font-size: 15px; }
-.signup-link { display: inline-flex; align-items: center; gap: 13px; padding: 11px 14px; border-radius: 3px; color: #203527; background: #c3f56a; font-size: 10px; font-weight: 700; text-decoration: none; transition: background 160ms ease; }
+.signup-link { display: inline-flex; align-items: center; gap: 13px; padding: 11px 14px; border: 0; border-radius: 3px; color: #203527; background: #c3f56a; cursor: pointer; font: inherit; font-size: 10px; font-weight: 700; text-decoration: none; transition: background 160ms ease; }
 .signup-link:hover { background: #d3ff83; }
 .signup-link span { font-size: 14px; }
 

@@ -1,0 +1,103 @@
+<main class="player-dashboard">
+  <section class="welcome">
+    <div>
+      <p class="eyebrow">YOUR PLAYO ACCOUNT</p>
+      <h1>Your bookings</h1>
+      <p class="subtitle">Your next game is closer than you think.</p>
+    </div>
+    <a class="browse-link" routerLink="/booking"
+      >Book another court <span>↗</span></a
+    >
+  </section>
+
+  @if (nextBooking; as booking) {
+  <section class="next-card" aria-label="Next booking">
+    <div class="next-copy">
+      <p class="eyebrow">UP NEXT</p>
+      <h2>{{ booking.date | date: 'EEEE, MMMM d':undefined:'en-US' }}</h2>
+      <p>
+        {{ formatTime(booking.startTime) }} – {{ formatTime(booking.endTime) }}
+        <span>·</span> {{ courtFor(booking)?.name || 'Court ' + booking.courtId
+        }}
+      </p>
+    </div>
+    <button type="button" class="light-button" (click)="openBooking(booking)">
+      Manage booking
+    </button>
+  </section>
+  }
+
+  <section class="booking-section" aria-labelledby="upcoming-title">
+    <header class="section-heading">
+      <div>
+        <p class="eyebrow">READY WHEN YOU ARE</p>
+        <h2 id="upcoming-title">Upcoming bookings</h2>
+      </div>
+      <span class="booking-count">{{ upcomingBookings.length }} upcoming</span>
+    </header>
+
+    @if (isLoading) {
+    <div class="state-message" role="status">Loading your bookings…</div>
+    } @else if (errorMessage) {
+    <div class="state-message error-message" role="alert">
+      <strong>Couldn’t load your bookings</strong>
+      <span>{{ errorMessage }}</span>
+      <button type="button" class="retry-button" (click)="loadBookings()">
+        Try again
+      </button>
+    </div>
+    } @else if (upcomingBookings.length === 0) {
+    <div class="state-message">
+      <strong>No upcoming bookings yet</strong>
+      <span>Choose a court and book a time that works for you.</span>
+      <a routerLink="/booking">Explore available courts</a>
+    </div>
+    } @else {
+    <div class="booking-list">
+      @for (booking of upcomingBookings; track booking.id) {
+      <article class="booking-card">
+        <div class="date-tile">
+          <span>{{ booking.date | date: 'MMM':undefined:'en-US' }}</span>
+          <strong>{{ booking.date | date: 'd':undefined:'en-US' }}</strong>
+        </div>
+        <div class="booking-info">
+          <p class="booking-date">
+            {{ booking.date | date: 'EEEE, MMMM d':undefined:'en-US' }}
+          </p>
+          <h3>{{ courtFor(booking)?.name || 'Court ' + booking.courtId }}</h3>
+          <p>
+            {{ formatTime(booking.startTime) }} – {{ formatTime(booking.endTime)
+            }}
+            <span>·</span> {{ courtFor(booking)?.sport || 'Court session' }}
+          </p>
+        </div>
+        <span class="status-badge"><span></span>Confirmed</span>
+        <button
+          type="button"
+          class="manage-button"
+          (click)="openBooking(booking)"
+        >
+          Edit details
+        </button>
+      </article>
+      }
+    </div>
+    }
+  </section>
+</main>
+
+@if (selectedBooking; as booking) {
+<lib-booking-details
+  [booking]="booking"
+  [courts]="courts"
+  [canChangeCourt]="false"
+  [canChangeEmail]="false"
+  [canComplete]="false"
+  [isMutating]="isMutating"
+  [errorMessage]="actionError"
+  [minimumDate]="minimumDate"
+  (dismiss)="closeBookingDetails()"
+  (save)="saveBooking($event)"
+  (statusChange)="cancelBooking()"
+/>
+}

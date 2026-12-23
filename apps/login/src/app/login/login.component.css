@@ -330,6 +330,16 @@ input.invalid:focus {
   font-size: 11px;
 }
 
+.alert-success {
+  margin-bottom: 16px;
+  padding: 10px 12px;
+  border: 1px solid #cfe3c7;
+  border-radius: 8px;
+  color: #426c43;
+  background: #f0f7ed;
+  font-size: 12px;
+}
+
 .submit-btn {
   display: flex;
   align-items: center;

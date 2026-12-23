@@ -1,0 +1,218 @@
+<div class="modal-backdrop">
+  <section
+    class="booking-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="booking-modal-title"
+  >
+    <header class="modal-heading">
+      <div>
+        <p class="eyebrow">BOOKING DETAILS</p>
+        <h2 id="booking-modal-title">
+          {{ isEditing ? 'Edit booking' : booking.customerName }}
+        </h2>
+      </div>
+      <button
+        type="button"
+        class="modal-close"
+        aria-label="Close booking details"
+        [disabled]="isMutating"
+        (click)="dismiss.emit()"
+      >
+        ×
+      </button>
+    </header>
+
+    @if (errorMessage) {
+    <p class="modal-error" role="alert">{{ errorMessage }}</p>
+    } @if (isEditing && editDraft) {
+    <form class="booking-form" (ngSubmit)="saveBooking()">
+      <label>
+        <span>Customer name</span>
+        <input
+          type="text"
+          name="customerName"
+          [(ngModel)]="editDraft.customerName"
+          required
+        />
+      </label>
+      <div class="form-columns">
+        @if (canChangeEmail) {
+        <label>
+          <span>Email</span>
+          <input
+            type="email"
+            name="customerEmail"
+            [(ngModel)]="editDraft.customerEmail"
+          />
+        </label>
+        } @else {
+        <div class="read-only-field">
+          <span>Email</span>
+          <strong class="read-only-value">{{ booking.customerEmail }}</strong>
+        </div>
+        }
+        <label>
+          <span>Phone</span>
+          <input
+            type="tel"
+            name="customerPhone"
+            [(ngModel)]="editDraft.customerPhone"
+          />
+        </label>
+      </div>
+      @if (canChangeCourt) {
+      <label>
+        <span>Court</span>
+        <select name="courtId" [(ngModel)]="editDraft.courtId" required>
+          @for (court of courts; track court.id) {
+          <option [ngValue]="court.id">{{ court.name }}</option>
+          }
+        </select>
+      </label>
+      } @else {
+      <div class="read-only-field">
+        <span>Court</span>
+        <strong class="read-only-value"
+          >{{ courtName(booking.courtId) }}</strong
+        >
+      </div>
+      }
+      <label>
+        <span>Date</span>
+        <input
+          type="date"
+          name="date"
+          [min]="minimumDate"
+          [(ngModel)]="editDraft.date"
+          required
+        />
+      </label>
+      <div class="form-columns">
+        <label>
+          <span>Start time</span>
+          <input
+            type="time"
+            name="startTime"
+            [(ngModel)]="editDraft.startTime"
+            required
+          />
+        </label>
+        <label>
+          <span>End time</span>
+          <input
+            type="time"
+            name="endTime"
+            [(ngModel)]="editDraft.endTime"
+            required
+          />
+        </label>
+      </div>
+      @if (editDraft.startTime >= editDraft.endTime) {
+      <p class="modal-error" role="alert">End time must be after start time.</p>
+      }
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="secondary-button"
+          [disabled]="isMutating"
+          (click)="isEditing = false"
+        >
+          Keep current details
+        </button>
+        <button
+          type="submit"
+          class="primary-button"
+          [disabled]="isMutating || editDraft.startTime >= editDraft.endTime"
+        >
+          {{ isMutating ? 'Saving…' : 'Save changes' }}
+        </button>
+      </div>
+    </form>
+    } @else {
+    <div class="booking-detail-list">
+      <div>
+        <span>Customer</span>
+        <strong>{{ booking.customerName }}</strong>
+      </div>
+      <div>
+        <span>Email</span>
+        <strong>{{ booking.customerEmail || 'Not provided' }}</strong>
+      </div>
+      <div>
+        <span>Phone</span>
+        <strong>{{ booking.customerPhone || 'Not provided' }}</strong>
+      </div>
+      <div>
+        <span>Court</span>
+        <strong>{{ courtName(booking.courtId) }}</strong>
+      </div>
+      <div>
+        <span>Date</span>
+        <strong>{{ formatDate(booking.date) }}</strong>
+      </div>
+      <div>
+        <span>Time</span>
+        <strong
+          >{{ formatTime(booking.startTime) }} – {{ formatTime(booking.endTime)
+          }}</strong
+        >
+      </div>
+      <div>
+        <span>Status</span>
+        <strong class="detail-status">{{ booking.status }}</strong>
+      </div>
+    </div>
+
+    @if (booking.status === 'confirmed') { @if (confirmingCancellation) {
+    <div class="cancel-confirmation" role="alert">
+      <span>Cancel this booking?</span>
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="isMutating"
+        (click)="confirmingCancellation = false"
+      >
+        Keep booking
+      </button>
+      <button
+        type="button"
+        class="danger-button"
+        [disabled]="isMutating"
+        (click)="statusChange.emit('cancelled')"
+      >
+        {{ isMutating ? 'Cancelling…' : 'Confirm cancellation' }}
+      </button>
+    </div>
+    } @else {
+    <div class="modal-actions">
+      <button
+        type="button"
+        class="secondary-button"
+        [disabled]="isMutating"
+        (click)="startEditing()"
+      >
+        Edit booking
+      </button>
+      <button
+        type="button"
+        class="danger-button"
+        [disabled]="isMutating"
+        (click)="confirmingCancellation = true"
+      >
+        Cancel booking
+      </button>
+      @if (canComplete) {
+      <button
+        type="button"
+        class="primary-button"
+        [disabled]="isMutating"
+        (click)="statusChange.emit('completed')"
+      >
+        {{ isMutating ? 'Updating…' : 'Mark completed' }}
+      </button>
+      }
+    </div>
+    } } }
+  </section>
+</div>

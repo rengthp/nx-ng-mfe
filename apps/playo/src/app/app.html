@@ -1,14 +1,30 @@
 <header class="site-header">
-  <a class="brand" routerLink="/" aria-label="Playo home">playo<span>.</span></a>
+  <a class="brand" routerLink="/" aria-label="Playo home"
+    >playo<span>.</span></a
+  >
   <nav class="main-nav" aria-label="Main navigation">
-    <a routerLink="/" routerLinkActive="current" [routerLinkActiveOptions]="{ exact: true }">Discover</a>
+    <a
+      routerLink="/"
+      routerLinkActive="current"
+      [routerLinkActiveOptions]="{ exact: true }"
+      >Discover</a
+    >
     <a [href]="bookingHref">Court booking</a>
-    <a routerLink="/dashboard" routerLinkActive="current">My activity</a>
+    @if (currentUser()) {
+    <a [routerLink]="activityRoute" routerLinkActive="current">My activity</a>
+    }
   </nav>
   <div class="header-actions">
     <span class="city"><span aria-hidden="true">⌖</span> Bengaluru</span>
-    <a class="login-link" [href]="loginHref">Log in</a>
-    <a class="signup-link" [href]="loginHref">Join Playo <span>↗</span></a>
+    @if (currentUser(); as user) {
+    <span class="login-link">{{ user.name }}</span>
+    <button class="signup-link" type="button" (click)="logout()">
+      Log out
+    </button>
+    } @else {
+    <a class="login-link" routerLink="/login">Log in</a>
+    <a class="signup-link" routerLink="/login">Join Playo <span>↗</span></a>
+    }
   </div>
 </header>
 <router-outlet></router-outlet>

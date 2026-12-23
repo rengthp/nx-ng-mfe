@@ -1,32 +1,173 @@
 const express = require('express');
 const cors = require('cors');
+const crypto = require('node:crypto');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const TOKEN_SECRET =
+  process.env.MOCK_JWT_SECRET || 'playo-local-mock-secret-change-me';
+const TOKEN_TTL_SECONDS = 60 * 60;
 
 app.use(cors());
 app.use(express.json());
 
+const demoAccounts = [
+  {
+    id: 1,
+    name: 'Playo Admin',
+    email: 'admin@example.com',
+    password: 'admin123',
+    role: 'admin',
+  },
+  {
+    id: 2,
+    name: 'Demo Player',
+    email: 'demo@example.com',
+    password: 'password123',
+    role: 'user',
+  },
+];
+
+const encodeTokenPart = (value) =>
+  Buffer.from(JSON.stringify(value)).toString('base64url');
+
+const signToken = (claims) => {
+  const header = encodeTokenPart({ alg: 'HS256', typ: 'JWT' });
+  const payload = encodeTokenPart(claims);
+  const signature = crypto
+    .createHmac('sha256', TOKEN_SECRET)
+    .update(`${header}.${payload}`)
+    .digest('base64url');
+  return `${header}.${payload}.${signature}`;
+};
+
+const verifyToken = (token) => {
+  const [headerPart, payloadPart, signaturePart, extraPart] = token.split('.');
+  if (!headerPart || !payloadPart || !signaturePart || extraPart) {
+    return null;
+  }
+
+  const unsignedToken = `${headerPart}.${payloadPart}`;
+  const expectedSignature = crypto
+    .createHmac('sha256', TOKEN_SECRET)
+    .update(unsignedToken)
+    .digest();
+  const suppliedSignature = Buffer.from(signaturePart, 'base64url');
+  if (
+    suppliedSignature.length !== expectedSignature.length ||
+    !crypto.timingSafeEqual(suppliedSignature, expectedSignature)
+  ) {
+    return null;
+  }
+
+  try {
+    const header = JSON.parse(
+      Buffer.from(headerPart, 'base64url').toString('utf8'),
+    );
+    const claims = JSON.parse(
+      Buffer.from(payloadPart, 'base64url').toString('utf8'),
+    );
+    if (
+      header.alg !== 'HS256' ||
+      typeof claims.email !== 'string' ||
+      !['admin', 'user'].includes(claims.role) ||
+      !Number.isFinite(claims.exp) ||
+      claims.exp <= Math.floor(Date.now() / 1000)
+    ) {
+      return null;
+    }
+    return claims;
+  } catch {
+    return null;
+  }
+};
+
+const authenticate = (req, res, next) => {
+  const authorization = req.get('authorization') || '';
+  const match = authorization.match(/^Bearer ([^\s]+)$/i);
+  const claims = match && verifyToken(match[1]);
+  if (!claims) {
+    return res.status(401).json({ error: 'A valid bearer token is required' });
+  }
+  req.auth = claims;
+  next();
+};
+
+const requireAdmin = (req, res, next) => {
+  if (req.auth?.role !== 'admin') {
+    return res.status(403).json({ error: 'Admin access is required' });
+  }
+  next();
+};
+
+const isUpcomingBooking = (booking) => {
+  const now = new Date();
+  const today = now.toISOString().slice(0, 10);
+  const currentTime = `${String(now.getUTCHours()).padStart(2, '0')}:${String(
+    now.getUTCMinutes(),
+  ).padStart(2, '0')}`;
+  return (
+    booking.date > today ||
+    (booking.date === today && booking.startTime > currentTime)
+  );
+};
+
+const isBookingOwner = (req, booking) =>
+  req.auth?.role === 'admin' ||
+  booking.customerEmail?.toLowerCase() === req.auth?.email?.toLowerCase();
+
+app.post('/api/auth/login', (req, res) => {
+  const email = String(req.body?.email || '')
+    .trim()
+    .toLowerCase();
+  const account = demoAccounts.find(
+    (candidate) =>
+      candidate.email === email && candidate.password === req.body?.password,
+  );
+  if (!account) {
+    return res.status(401).json({ error: 'Invalid email or password' });
+  }
+
+  const issuedAt = Math.floor(Date.now() / 1000);
+  const token = signToken({
+    sub: String(account.id),
+    email: account.email,
+    name: account.name,
+    role: account.role,
+    iat: issuedAt,
+    exp: issuedAt + TOKEN_TTL_SECONDS,
+  });
+  res.json({
+    token,
+    user: {
+      id: account.id,
+      name: account.name,
+      email: account.email,
+      role: account.role,
+    },
+  });
+});
+
 // In-memory "database"
 let users = [
   { id: 1, name: 'John Doe', email: 'john@example.com' },
-  { id: 2, name: 'Jane Smith', email: 'jane@example.com' }
+  { id: 2, name: 'Jane Smith', email: 'jane@example.com' },
 ];
 
 // GET all users
-app.get('/api/users', (req, res) => {
+app.get('/api/users', authenticate, requireAdmin, (req, res) => {
   res.json(users);
 });
 
 // GET a single user
-app.get('/api/users/:id', (req, res) => {
-  const user = users.find(u => u.id === Number(req.params.id));
+app.get('/api/users/:id', authenticate, requireAdmin, (req, res) => {
+  const user = users.find((u) => u.id === Number(req.params.id));
   if (!user) return res.status(404).json({ error: 'User not found' });
   res.json(user);
 });
 
 // CREATE a user
-app.post('/api/users', (req, res) => {
+app.post('/api/users', authenticate, requireAdmin, (req, res) => {
   const { name, email } = req.body;
   if (!name || !email) {
     return res.status(400).json({ error: 'name and email are required' });
@@ -37,16 +178,16 @@ app.post('/api/users', (req, res) => {
 });
 
 // UPDATE a user
-app.put('/api/users/:id', (req, res) => {
-  const user = users.find(u => u.id === Number(req.params.id));
+app.put('/api/users/:id', authenticate, requireAdmin, (req, res) => {
+  const user = users.find((u) => u.id === Number(req.params.id));
   if (!user) return res.status(404).json({ error: 'User not found' });
   Object.assign(user, req.body);
   res.json(user);
 });
 
 // DELETE a user
-app.delete('/api/users/:id', (req, res) => {
-  const index = users.findIndex(u => u.id === Number(req.params.id));
+app.delete('/api/users/:id', authenticate, requireAdmin, (req, res) => {
+  const index = users.findIndex((u) => u.id === Number(req.params.id));
   if (index === -1) return res.status(404).json({ error: 'User not found' });
   const [deleted] = users.splice(index, 1);
   res.json(deleted);
@@ -66,9 +207,30 @@ app.get('/api/flaky', (req, res) => {
 
 // In-memory data
 let courts = [
-  { id: 1, name: 'Court A', sport: 'Tennis', surface: 'Hard', hourlyRate: 25, active: true },
-  { id: 2, name: 'Court B', sport: 'Basketball', surface: 'Indoor', hourlyRate: 40, active: true },
-  { id: 3, name: 'Shuttle Arena - Court 1', sport: 'Badminton', surface: 'Synthetic', hourlyRate: 450, active: true }
+  {
+    id: 1,
+    name: 'Court A',
+    sport: 'Tennis',
+    surface: 'Hard',
+    hourlyRate: 25,
+    active: true,
+  },
+  {
+    id: 2,
+    name: 'Court B',
+    sport: 'Basketball',
+    surface: 'Indoor',
+    hourlyRate: 40,
+    active: true,
+  },
+  {
+    id: 3,
+    name: 'Shuttle Arena - Court 1',
+    sport: 'Badminton',
+    surface: 'Synthetic',
+    hourlyRate: 450,
+    active: true,
+  },
 ];
 
 const dateAfterDays = (days) => {
@@ -184,13 +346,17 @@ const timeToMinutes = (time) => {
 
 const isValidTime = (time) => /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
 
-const isValidDate = (date) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(date);
+const isValidDate = (date) => /^\d{4}-\d{2}-\d{2}$/.test(date);
 
-const findCourt = (id) =>
-  courts.find((court) => court.id === Number(id));
+const findCourt = (id) => courts.find((court) => court.id === Number(id));
 
-const hasBookingConflict = (courtId, date, startTime, endTime, ignoreBookingId = null) => {
+const hasBookingConflict = (
+  courtId,
+  date,
+  startTime,
+  endTime,
+  ignoreBookingId = null,
+) => {
   return bookings.some((booking) => {
     if (booking.id === ignoreBookingId) return false;
     if (booking.courtId !== Number(courtId)) return false;
@@ -220,7 +386,7 @@ app.get('/api/courts/:id', (req, res) => {
 });
 
 // CREATE a court
-app.post('/api/courts', (req, res) => {
+app.post('/api/courts', authenticate, requireAdmin, (req, res) => {
   const { name, sport, surface, hourlyRate } = req.body;
 
   if (!name || !sport) {
@@ -233,7 +399,7 @@ app.post('/api/courts', (req, res) => {
     sport,
     surface: surface || 'Unknown',
     hourlyRate: Number(hourlyRate) || 0,
-    active: true
+    active: true,
   };
 
   courts.push(court);
@@ -241,7 +407,7 @@ app.post('/api/courts', (req, res) => {
 });
 
 // UPDATE a court
-app.put('/api/courts/:id', (req, res) => {
+app.put('/api/courts/:id', authenticate, requireAdmin, (req, res) => {
   const court = findCourt(req.params.id);
   if (!court) return res.status(404).json({ error: 'Court not found' });
 
@@ -250,19 +416,19 @@ app.put('/api/courts/:id', (req, res) => {
 });
 
 // DELETE a court
-app.delete('/api/courts/:id', (req, res) => {
+app.delete('/api/courts/:id', authenticate, requireAdmin, (req, res) => {
   const index = courts.findIndex((court) => court.id === Number(req.params.id));
   if (index === -1) return res.status(404).json({ error: 'Court not found' });
 
   const hasActiveBookings = bookings.some(
     (booking) =>
       booking.courtId === Number(req.params.id) &&
-      booking.status === 'confirmed'
+      booking.status === 'confirmed',
   );
 
   if (hasActiveBookings) {
     return res.status(409).json({
-      error: 'Cannot delete a court with confirmed bookings'
+      error: 'Cannot delete a court with confirmed bookings',
     });
   }
 
@@ -278,7 +444,9 @@ app.get('/api/courts/:id/availability', (req, res) => {
 
   const { date } = req.query;
   if (!date || !isValidDate(date)) {
-    return res.status(400).json({ error: 'A valid date (YYYY-MM-DD) is required' });
+    return res
+      .status(400)
+      .json({ error: 'A valid date (YYYY-MM-DD) is required' });
   }
 
   const openHour = 8;
@@ -294,7 +462,7 @@ app.get('/api/courts/:id/availability', (req, res) => {
     slots.push({
       startTime,
       endTime,
-      available: !booked
+      available: !booked,
     });
   }
 
@@ -305,8 +473,11 @@ app.get('/api/courts/:id/availability', (req, res) => {
 
 // GET bookings, optionally filtered
 // Example: /api/bookings?date=2026-12-15&courtId=1&status=confirmed
-app.get('/api/bookings', (req, res) => {
-  let result = [...bookings];
+app.get('/api/bookings', authenticate, (req, res) => {
+  let result =
+    req.auth.role === 'admin'
+      ? [...bookings]
+      : bookings.filter((booking) => isBookingOwner(req, booking));
 
   if (req.query.date) {
     result = result.filter((booking) => booking.date === req.query.date);
@@ -314,7 +485,7 @@ app.get('/api/bookings', (req, res) => {
 
   if (req.query.courtId) {
     result = result.filter(
-      (booking) => booking.courtId === Number(req.query.courtId)
+      (booking) => booking.courtId === Number(req.query.courtId),
     );
   }
 
@@ -326,9 +497,11 @@ app.get('/api/bookings', (req, res) => {
 });
 
 // GET a single booking
-app.get('/api/bookings/:id', (req, res) => {
+app.get('/api/bookings/:id', authenticate, (req, res) => {
   const booking = bookings.find((item) => item.id === Number(req.params.id));
-  if (!booking) return res.status(404).json({ error: 'Booking not found' });
+  if (!booking || !isBookingOwner(req, booking)) {
+    return res.status(404).json({ error: 'Booking not found' });
+  }
   res.json(booking);
 });
 
@@ -341,12 +514,12 @@ app.post('/api/bookings', (req, res) => {
     customerEmail,
     date,
     startTime,
-    endTime
+    endTime,
   } = req.body;
 
   if (!courtId || !customerName || !date || !startTime || !endTime) {
     return res.status(400).json({
-      error: 'courtId, customerName, date, startTime, and endTime are required'
+      error: 'courtId, customerName, date, startTime, and endTime are required',
     });
   }
 
@@ -368,7 +541,7 @@ app.post('/api/bookings', (req, res) => {
 
   if (hasBookingConflict(courtId, date, startTime, endTime)) {
     return res.status(409).json({
-      error: 'This court is already booked during that time'
+      error: 'This court is already booked during that time',
     });
   }
 
@@ -382,7 +555,7 @@ app.post('/api/bookings', (req, res) => {
     startTime,
     endTime,
     status: 'confirmed',
-    createdAt: new Date().toISOString()
+    createdAt: new Date().toISOString(),
   };
 
   bookings.push(booking);
@@ -390,11 +563,23 @@ app.post('/api/bookings', (req, res) => {
 });
 
 // UPDATE or reschedule a booking
-app.put('/api/bookings/:id', (req, res) => {
+app.put('/api/bookings/:id', authenticate, (req, res) => {
   const booking = bookings.find((item) => item.id === Number(req.params.id));
-  if (!booking) return res.status(404).json({ error: 'Booking not found' });
+  if (!booking || !isBookingOwner(req, booking)) {
+    return res.status(404).json({ error: 'Booking not found' });
+  }
 
-  const nextCourtId = req.body.courtId ?? booking.courtId;
+  if (
+    req.auth.role !== 'admin' &&
+    (booking.status !== 'confirmed' || !isUpcomingBooking(booking))
+  ) {
+    return res.status(403).json({ error: 'This booking cannot be edited' });
+  }
+
+  const nextCourtId =
+    req.auth.role === 'admin'
+      ? (req.body.courtId ?? booking.courtId)
+      : booking.courtId;
   const nextDate = req.body.date ?? booking.date;
   const nextStart = req.body.startTime ?? booking.startTime;
   const nextEnd = req.body.endTime ?? booking.endTime;
@@ -415,18 +600,35 @@ app.put('/api/bookings/:id', (req, res) => {
     return res.status(400).json({ error: 'startTime must be before endTime' });
   }
 
-  if (hasBookingConflict(nextCourtId, nextDate, nextStart, nextEnd, booking.id)) {
+  if (
+    req.auth.role !== 'admin' &&
+    !isUpcomingBooking({ date: nextDate, startTime: nextStart })
+  ) {
+    return res.status(400).json({ error: 'Booking must remain in the future' });
+  }
+
+  if (
+    hasBookingConflict(nextCourtId, nextDate, nextStart, nextEnd, booking.id)
+  ) {
     return res.status(409).json({
-      error: 'This court is already booked during that time'
+      error: 'This court is already booked during that time',
     });
   }
 
-  Object.assign(booking, req.body, {
+  const updates =
+    req.auth.role === 'admin'
+      ? req.body
+      : Object.fromEntries(
+          ['customerName', 'customerPhone', 'date', 'startTime', 'endTime']
+            .filter((key) => Object.hasOwn(req.body, key))
+            .map((key) => [key, req.body[key]]),
+        );
+  Object.assign(booking, updates, {
     id: booking.id,
     courtId: Number(nextCourtId),
     date: nextDate,
     startTime: nextStart,
-    endTime: nextEnd
+    endTime: nextEnd,
   });
 
   res.json(booking);
@@ -434,17 +636,28 @@ app.put('/api/bookings/:id', (req, res) => {
 
 // UPDATE booking status
 // Allowed values: confirmed, cancelled, completed
-app.patch('/api/bookings/:id/status', (req, res) => {
+app.patch('/api/bookings/:id/status', authenticate, (req, res) => {
   const booking = bookings.find((item) => item.id === Number(req.params.id));
-  if (!booking) return res.status(404).json({ error: 'Booking not found' });
+  if (!booking || !isBookingOwner(req, booking)) {
+    return res.status(404).json({ error: 'Booking not found' });
+  }
 
   const { status } = req.body;
   const allowedStatuses = ['confirmed', 'cancelled', 'completed'];
 
   if (!allowedStatuses.includes(status)) {
     return res.status(400).json({
-      error: `status must be one of: ${allowedStatuses.join(', ')}`
+      error: `status must be one of: ${allowedStatuses.join(', ')}`,
     });
+  }
+
+  if (
+    req.auth.role !== 'admin' &&
+    (status !== 'cancelled' ||
+      booking.status !== 'confirmed' ||
+      !isUpcomingBooking(booking))
+  ) {
+    return res.status(403).json({ error: 'This booking status cannot be set' });
   }
 
   booking.status = status;
@@ -452,7 +665,7 @@ app.patch('/api/bookings/:id/status', (req, res) => {
 });
 
 // DELETE a booking
-app.delete('/api/bookings/:id', (req, res) => {
+app.delete('/api/bookings/:id', authenticate, requireAdmin, (req, res) => {
   const index = bookings.findIndex((item) => item.id === Number(req.params.id));
   if (index === -1) return res.status(404).json({ error: 'Booking not found' });
 
@@ -460,6 +673,10 @@ app.delete('/api/bookings/:id', (req, res) => {
   res.json(deleted);
 });
 
-app.listen(PORT, () => {
-  console.log(`Mock server running at http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Mock server running at http://localhost:${PORT}`);
+  });
+}
+
+module.exports = { app, signToken, verifyToken };

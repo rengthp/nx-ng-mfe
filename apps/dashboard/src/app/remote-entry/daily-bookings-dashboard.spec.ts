@@ -129,14 +129,7 @@ describe('DailyBookingsDashboard', () => {
 
   it('updates a booking and reflects the service response in the schedule', () => {
     component.openBooking(bookings[0]);
-    component.startEditing();
-    const draft = component.editDraft;
-    if (!draft) {
-      throw new Error('Booking edit form was not initialized');
-    }
-    draft.startTime = '11:00';
-    draft.endTime = '12:00';
-    component.saveBooking();
+    component.saveBooking({ startTime: '11:00', endTime: '12:00' });
 
     const request = httpMock.expectOne('http://localhost:3000/api/bookings/1');
     expect(request.request.method).toBe('PUT');

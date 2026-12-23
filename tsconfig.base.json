@@ -21,7 +21,11 @@
       ],
       "data-access-user": ["./libs/shared/data-access-user/src/index.ts"],
       "booking-service": ["./booking/src/app/services/booking.service.ts"],
-      "booking/Routes": ["./booking/src/app/remote-entry/entry.routes.ts"]
+      "booking/Routes": ["./booking/src/app/remote-entry/entry.routes.ts"],
+      "userDashboard/Routes": [
+        "./apps/user-dashboard/src/app/remote-entry/entry.routes.ts"
+      ],
+      "booking-ui": ["./libs/shared/booking-ui/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "tmp"]

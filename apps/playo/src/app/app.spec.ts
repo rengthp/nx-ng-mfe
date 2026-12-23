@@ -3,15 +3,14 @@ import { App } from './app';
 import { NxWelcome } from './nx-welcome';
 import { Router, RouterModule } from '@angular/router';
 import { appRoutes } from './app.routes';
+import { provideStore } from '@ngrx/store';
+import { userReducer } from 'data-access-user';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [
-        RouterModule.forRoot(appRoutes),
-        App,
-        NxWelcome,
-      ],
+      imports: [RouterModule.forRoot(appRoutes), App, NxWelcome],
+      providers: [provideStore({ user: userReducer })],
     }).compileComponents();
   });
 
@@ -34,7 +33,7 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('h1')?.textContent).toContain(
-      'A little more'
+      'A little more',
     );
   });
 
@@ -43,7 +42,9 @@ describe('App', () => {
     fixture.detectChanges();
 
     const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('a[href="http://localhost:4201/"]')).toBeTruthy();
-    expect(compiled.querySelector('a[href="http://localhost:4203/"]')).toBeTruthy();
+    expect(compiled.querySelector('a[href="/login"]')).toBeTruthy();
+    expect(
+      compiled.querySelector('a[href="http://localhost:4203/"]'),
+    ).toBeTruthy();
   });
 });
